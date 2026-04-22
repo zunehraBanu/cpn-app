@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>CPN Application</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-dagre/cytoscape-dagre.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <h1 class="sidebar-title">CPN App</h1>
+
+      <div class="sidebar-section">
+        <h2>Upload Data</h2>
+
+        <label class="file-label">
+          <span>Full University CSV</span>
+          <input type="file" id="fullCsvFile" accept=".csv" />
+        </label>
+
+        <label class="file-label">
+          <span>Major-Specific CSV</span>
+          <input type="file" id="majorCsvFile" accept=".csv" />
+        </label>
+
+        <div class="button-stack">
+          <button onclick="loadSample()">Load Sample</button>
+          <button onclick="generateGraph()">Generate Graph</button>
+          <button onclick="showFullGraph()">Show Full CPN</button>
+          <button onclick="clearAllData()">Clear</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2>Active Source</h2>
+        <div id="activeSource" class="info-box">None</div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2>Majors</h2>
+        <div id="majorList" class="major-list">
+          <div class="empty-text">Upload or load data first</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2>Current View</h2>
+        <div id="currentView" class="info-box">Full CPN</div>
+      </div>
+
+      <div class="sidebar-section">
+        <h2>Analysis</h2>
+
+        <label class="field-label" for="sortMetric">Sort Metrics By</label>
+<select id="sortMetric" class="full-input">
+  <option value="name">Course Name</option>
+  <option value="outDegree">OutDegree</option>
+  <option value="reach">Reach</option>
+  <option value="betweenness">Betweenness</option>
+  <option value="normalizedBetweenness">Normalized Betweenness</option>
+</select>
+
+<label class="field-label" for="visualMetric">Visualize By</label>
+<select id="visualMetric" class="full-input">
+  <option value="none">None</option>
+  <option value="outDegree">OutDegree</option>
+  <option value="reach">Reach</option>
+  <option value="betweenness">Betweenness</option>
+  <option value="normalizedBetweenness">Normalized Betweenness</option>
+</select>
+
+<button onclick="applyVisualMapping()">Apply Visual Mapping</button>
+<button onclick="resetVisualMapping()">Reset</button>
+
+<label class="field-label" for="lpigThreshold">LPIG Threshold</label>
+<input id="lpigThreshold" class="full-input" type="number" min="0" placeholder="Enter threshold (e.g., 6)" />
+
+        <div class="button-stack compact-stack">
+          <button onclick="recalculateCurrentMetrics()">Recalculate Metrics</button>
+          <button onclick="applyLPIG()">Apply LPIG</button>
+          <button onclick="resetLPIG()">Reset LPIG</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+  <h2>Export</h2>
+  <div class="button-stack compact-stack">
+    <button onclick="downloadCurrentGML()">Download Current Graph as GML</button>
+    <button onclick="downloadCurrentMetricsCSV()">Download Metrics as CSV</button>
+  </div>
+</div>
+
+<div class="sidebar-section">
+  <h2>Student Performance Data</h2>
+
+  <label class="field-label" for="performanceMode">Input Mode</label>
+  <select id="performanceMode" class="full-input">
+    <option value="aggregated">Aggregated Course Data</option>
+    <option value="transcript">Student Transcript Data</option>
+  </select>
+
+  <label class="file-label">
+    <span>Upload Performance CSV</span>
+    <input type="file" id="gradeCsvFile" accept=".csv" />
+  </label>
+
+  <div class="button-stack compact-stack">
+    <button onclick="loadSamplePerformanceData()">Load Sample Performance Data</button>
+    <button onclick="applyPerformanceData()">Apply Performance Data</button>
+    <button onclick="clearGradeData()">Clear Performance Data</button>
+  </div>
+
+  <div class="field-label">Column Mapping (for transcript mode)</div>
+
+  <label class="field-label" for="studentIdColumn">Student ID Column</label>
+  <input id="studentIdColumn" class="full-input" type="text" placeholder="e.g., studentId" />
+
+  <label class="field-label" for="courseColumn">Course Column</label>
+  <input id="courseColumn" class="full-input" type="text" placeholder="e.g., course" />
+
+  <label class="field-label" for="termColumn">Term Column</label>
+  <input id="termColumn" class="full-input" type="text" placeholder="e.g., term" />
+
+  <label class="field-label" for="gradeColumn">Grade Column</label>
+  <input id="gradeColumn" class="full-input" type="text" placeholder="e.g., grade" />
+</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <h1>Course Prerequisite Network (CPN)</h1>
+        <p>Upload a full university CSV or a major-specific CSV, build the network, and explore major-related subgraphs.</p>
+      </header>
+
+      <section class="content-panel">
+        <label for="csvInput" class="panel-label">Active CSV Data</label>
+        <textarea id="csvInput" placeholder="Uploaded CSV content will appear here..."></textarea>
+      </section>
+
+      <section class="content-panel">
+        <div id="cy"></div>
+      </section>
+
+      <section class="content-panel">
+        <h2>Metrics</h2>
+        <pre id="metrics"></pre>
+      </section>
+      <section class="content-panel">
+    <h2>Joint Analysis (Structure + Performance)</h2>
+    <pre id="jointAnalysisOutput"></pre>
+    </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
